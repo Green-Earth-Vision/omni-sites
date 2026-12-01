@@ -406,7 +406,7 @@ html:has(body.theme-omnione) { background: #06151A; }
       <div class="demo-banner" id="demoBanner">
         <div class="txt">
           <span class="badge">Live demo</span>
-          <h2>This is a worked example. Explore the wheel.</h2>
+          <h2>A worked example: where our group meets.</h2>
           <p>The 9 spokes are our <b>Value Clusters</b>. The three rings are perspectives on them:
             <b style="color:var(--ring-me)">self</b> (inner), the
             <b style="color:var(--ring-eco)">ecosystem</b> (middle), the
@@ -442,8 +442,8 @@ html:has(body.theme-omnione) { background: #06151A; }
           </div>
           <div class="legend">
             <div class="li"><span class="sw" style="background:var(--teal)"></span>Aligns</div>
-            <div class="li"><span class="sw" style="background:var(--no)"></span>Doesn't</div>
-            <div class="li"><span class="sw" style="background:var(--line)"></span>Unanswered</div>
+            <div class="li"><span class="sw" style="background:var(--no)"></span>Not aligned yet</div>
+            <div class="li"><span class="sw" style="background:var(--line)"></span>Still to mark</div>
           </div>
         </div>
 
@@ -459,9 +459,9 @@ html:has(body.theme-omnione) { background: #06151A; }
               <p class="ask" id="vcAsk"></p>
               <div class="yesno">
                 <button class="btn yes" id="btnYes" onclick="answer(true)">Aligns ✓</button>
-                <button class="btn no"  id="btnNo"  onclick="answer(false)">Doesn't ✕</button>
+                <button class="btn no"  id="btnNo"  onclick="answer(false)">Not aligned yet</button>
               </div>
-              <textarea class="cmt" id="vcComment" placeholder="Optional: why? (your own score is just aligns / doesn't; a reason counts when everyone's scores are combined)"></textarea>
+              <textarea class="cmt" id="vcComment" placeholder="Optional: why? (your own score counts aligned or not aligned yet; a reason counts when everyone's scores are combined)"></textarea>
               <div class="walk-nav" id="walkNav" style="display:none">
                 <button class="btn ghost" style="padding:8px 14px;font-size:13px" onclick="walk(-1)">← Prev</button>
                 <div class="prog" id="walkProg"></div>
@@ -481,9 +481,8 @@ html:has(body.theme-omnione) { background: #06151A; }
       </div>
 
       <div class="evbar">
-        <div class="t"><b>⛔ Scientific evidence?</b> If solid evidence bears on this, stop and enter it, and
-          it reopens the decision and re-runs it on the new evidence.</div>
-        <button class="btn danger" style="padding:9px 15px;font-size:13px" onclick="openEvidence()">Stop &amp; add evidence</button>
+        <div class="t"><b>Have solid evidence?</b> Add it and the decision runs again on it.</div>
+        <button class="btn danger" style="padding:9px 15px;font-size:13px" onclick="openEvidence()">Add evidence</button>
       </div>
       <div class="banner" id="evBanner"></div>
 
@@ -543,10 +542,8 @@ html:has(body.theme-omnione) { background: #06151A; }
 
   </div>
 
-  <p class="foot">
-    <b>ACT Resolution</b> · Module #1 of the OmniOne/NEOS app family · values from the 9 <b>Value Clusters</b> (canon/01).<br/>
-    Plugs into <b>NEOS Den</b> via <span class="kbd">ACTResolution.mount(el, {options, clusters, onResolve, autostart})</span>.
-  </p>
+  <!-- ACT Resolution, module #1 of the OmniOne/NEOS app family. Values: the 9 Value Clusters (canon/01).
+       Host contract: ACTResolution.mount(el, {options, clusters, onResolve, autostart}). Kept in the code only; never shown to visitors (Media/Marketing review 2026-12-01). -->
 </main>
 <footer class="om-foot">
   <a href="https://omnione.world/tools/">Tools and apps</a>
@@ -573,7 +570,7 @@ html:has(body.theme-omnione) { background: #06151A; }
 <!-- evidence modal -->
 <div class="overlay" id="evOverlay">
   <div class="modal">
-    <p class="eyebrow" style="color:var(--red)">Scientific evidence: stop &amp; re-run</p>
+    <p class="eyebrow" style="color:var(--red)">Add evidence: the decision runs again on it</p>
     <h2>What does the evidence change?</h2>
     <p class="lead" style="font-size:14px">Evidence overrides opinion. Enter it, and the decision reopens so it
       can be re-evaluated in light of it.</p>
@@ -695,7 +692,7 @@ function annular(cx,cy,ri,ro,a0,a1){
 /* ---- demo / my-org routing --------------------------------------- */
 function freshClusters(){ return CANON_CLUSTERS.map((c,i)=>({id:'c'+i,label:c.label,short:c.short,def:c.def,syn:c.syn.slice(),apply:c.apply})); }
 function loadDemoData(){
-  state.options=[{id:'oa',label:'Self-host'},{id:'ob',label:'Managed cloud'},{id:'oc',label:'Federated nodes'}];
+  state.options=[{id:'oa',label:'The library'},{id:'ob',label:'Online'},{id:'oc',label:"A member's home"}];
   state.clusters=freshClusters();
   // a filled example (1=aligns, 0=doesn't), rows are clusters 0..8, per ring
   const demo={
@@ -769,7 +766,7 @@ function renderWheel(){
       let rot=mid-90; if(mid>90&&mid<270) rot=mid+90;
       const wt=document.createElementNS(ns,'text'); wt.setAttribute('x',lx);wt.setAttribute('y',ly);
       wt.setAttribute('text-anchor','middle');wt.setAttribute('dominant-baseline','middle');
-      wt.setAttribute('class','persp');wt.setAttribute('fill',txt);
+      wt.setAttribute('class','persp');wt.setAttribute('fill',txt);wt.setAttribute('aria-hidden','true');
       wt.setAttribute('transform','rotate('+rot+' '+lx+' '+ly+')'); wt.textContent=r.label;
       svg.appendChild(wt);
     });
@@ -986,7 +983,7 @@ function emit(){
   ACTResolution.lastResult=result;
   const note=document.getElementById('emitNote');
   if(typeof ACTResolution.onResolve==='function'){ ACTResolution.onResolve(result); if(note) note.textContent='✓ result emitted to host via onResolve()'; }
-  else if(note) note.textContent='Standalone mode: result on ACTResolution.lastResult';
+  else if(note) note.textContent='';  // standalone: result stays on ACTResolution.lastResult (builder note, not shown)
 }
 function copyOut(){
   const list=ranked(); let t='ACT RESOLUTION: value alignment (9 clusters × 3 perspectives)\n';
