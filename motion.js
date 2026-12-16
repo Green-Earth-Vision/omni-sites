@@ -14,6 +14,7 @@
     '.om-on .om-in{opacity:1;transform:none}' +
     '.om-w{display:inline-block;opacity:0;transform:translateY(.55em);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}' +
     '.om-on .om-w{opacity:1;transform:none}' +
+    '.om-in.om-on,.om-w.om-on{opacity:1;transform:none}' +
     '@keyframes omfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}' +
     '.om-on .om-float,.om-float.om-on{animation:omfloat 7s ease-in-out 1.2s infinite}' +
     '.om-bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:2147483000;pointer-events:none;background:linear-gradient(90deg,var(--om-bar1,#2FF1D8),var(--om-bar2,#e8b75a));transition:width .1s linear}';
@@ -90,7 +91,10 @@
       picks.forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('om-on'); });
     });
     // a link to a spot on the page, or printing, shows everything at once
-    function showAll() { picks.forEach(function (el) { el.classList.add('om-on'); }); }
+    // a part the page's own code later moves out of its box (a phone fold, say) shows by itself, never stays hidden
+    function strays() { document.querySelectorAll('.om-in,.om-w').forEach(function (el) { if (!el.closest('.om-mv')) el.classList.add('om-on'); }); }
+    addEventListener('load', function () { strays(); setTimeout(strays, 600); setTimeout(strays, 2000); });
+    function showAll() { picks.forEach(function (el) { el.classList.add('om-on'); }); strays(); }
     addEventListener('beforeprint', showAll);
     addEventListener('hashchange', showAll);
     document.addEventListener('toggle', showAll, true);
@@ -100,7 +104,7 @@
     function track() { var h = document.documentElement, max = h.scrollHeight - h.clientHeight; bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
       // nothing above the bottom of the screen ever stays hidden, even at the very end of the page
       for (var k = 0; k < picks.length; k++) { var el = picks[k]; if (!el.classList.contains('om-on') && el.getBoundingClientRect().top < window.innerHeight) el.classList.add('om-on'); } }
-    addEventListener('scroll', track, { passive: true }); track();
+    addEventListener('scroll', track, { passive: true }); track(); strays();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
